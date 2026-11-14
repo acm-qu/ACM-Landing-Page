@@ -2,6 +2,27 @@ import type { IEvent } from "./types";
 
 export const EVENTS: readonly IEvent[] = [
   {
+    date: "26 - 11",
+    title: "Intro to Competitive Programming",
+    link: "https://www.instagram.com/p/Dffpp4ZA6H4/",
+    description: "The Introduction to Competitive Programming workshop by Qatar University's ACM Student Chapter took place on November 12, 2026, giving students new to the field their first contest experience through:",
+    bullets: [
+      "Field overview: What competitive programming is, why it still matters when AI can write code, and the road from QCPC to ACPC and ICPC",
+      "Codeforces 101: Creating an account, then reading, visualizing, coding and submitting a first problem together before solving a second one alone",
+      "Live mini-contest: A timed contest on a live scoreboard with a balloon for every solve, a blind final 10 minutes, and certificates for the top 3",
+    ],
+    images: [
+      "/events/itcp/itcp-codeforces.webp",
+      "/events/itcp/itcp-cheatsheet.webp",
+      "/events/itcp/itcp-solving.webp",
+    ],
+    alts: [
+      "Image of the audience",
+      "Image of the final picture with the guests",
+      "Image of the panel discussion",
+    ]
+  },
+  {
     date: "26 - 10",
     title: "From Code to Console",
     link: "https://www.instagram.com/p/DewRNyfAwLO/",

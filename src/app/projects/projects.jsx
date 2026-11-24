@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { motion } from 'motion/react'
 import { Link } from 'react-router'
 import { usePageTitle } from '../../hooks/use-page-title'
@@ -19,7 +20,8 @@ const ArrowUpRightIcon = ({ size = 16 }) => (
 )
 
 const ProjectCard = ({ project, index }) => {
-  const internal = project.link.startsWith("/")
+  const [flipped, setFlipped] = useState(false)
+  const internal = project.link?.startsWith("/")
   const cta = (
     <>
       Check it out
@@ -34,17 +36,24 @@ const ProjectCard = ({ project, index }) => {
       animate={{ opacity: 1, y: 0 }}
       transition={cardTransition(index)}
     >
-      <div className={classes.image}>
+      {/* Hover swipes on desktop; tap toggles on touch screens */}
+      <div className={classes.image + (flipped ? " " + classes.flipped : "")} onClick={() => setFlipped(f => !f)}>
         <span className={classes.imagePlaceholder} />
-        <img src={project.image} alt={project.name} onError={e => { e.currentTarget.style.display = "none" }} />
+        <div className={classes.slides}>
+          {project.images.map((src, i) => (
+            <img key={src} src={src} alt={`${project.name} screenshot ${i + 1}`} onError={e => { e.currentTarget.style.visibility = "hidden" }} />
+          ))}
+        </div>
       </div>
       <h3 className={classes.name}>{project.name}</h3>
       <div className={classes.body}>
         <p>{project.description}</p>
         <div className={classes.actions}>
-          {internal
-            ? <Link to={project.link} className={classes.cta}>{cta}</Link>
-            : <a href={project.link} target="_blank" rel="noreferrer" className={classes.cta}>{cta}</a>}
+          {project.underDevelopment
+            ? <span className={classes.cta + " " + classes.pending}>Under Development</span>
+            : project.link && (internal
+              ? <Link to={project.link} className={classes.cta}>{cta}</Link>
+              : <a href={project.link} target="_blank" rel="noreferrer" className={classes.cta}>{cta}</a>)}
           <a href={project.repo} target="_blank" rel="noreferrer" className={classes.repo} aria-label={project.name + " on GitHub"} title="GitHub">
             <GithubIcon />
           </a>

@@ -78,12 +78,38 @@
   transform: translate(-50%, -50%) rotate(45deg);
 }
 
-.image img {
+/* Screenshots sit side by side; shifting the strip one width swipes to the second */
+.slides {
   position: absolute;
   inset: 0;
+  display: flex;
+  transition: transform 0.6s cubic-bezier(0, 0.72, 0.23, 0.99);
+}
+
+.slides img {
+  flex: 0 0 100%;
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+@media (hover: hover) {
+  .card:hover .slides,
+  .card:focus-within .slides {
+    transform: translateX(-100%);
+  }
+}
+
+@media (hover: none) {
+  .flipped .slides {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slides {
+    transition: none;
+  }
 }
 
 /* Teal-to-transparent scrim that flows into the solid teal body below */
@@ -155,6 +181,16 @@
 .cta:hover {
   background: var(--gray);
   color: var(--primary);
+}
+
+/* Not a link: a static badge for projects still being built */
+.pending,
+.pending:hover {
+  background: transparent;
+  color: var(--gray);
+  border: 2px dashed var(--gray);
+  padding: 3px 22px;
+  cursor: default;
 }
 
 .repo {

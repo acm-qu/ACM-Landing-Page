@@ -36,12 +36,37 @@
   text-wrap: pretty;
 }
 
+.semester {
+  width: 100%;
+  margin-top: 72px;
+}
+
+/* "Fall 2026 ------" heading: the line fills the rest of the row */
+.semesterTitle {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0;
+  font-family: var(--title);
+  font-weight: 500;
+  font-size: 24px;
+  color: var(--black);
+  white-space: nowrap;
+}
+
+.semesterTitle::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--gray);
+}
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 340px));
   justify-content: center;
   gap: 48px;
-  margin-top: 56px;
+  margin-top: 32px;
   width: 100%;
 }
 
@@ -204,4 +229,21 @@
 .repo:hover {
   color: var(--primary);
   border-color: var(--primary);
+}
+
+.body .devs {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--gray);
+  font-size: 14px;
+}
+
+.devs a {
+  color: var(--primary-dark);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.devs a:hover {
+  text-decoration: underline;
 }

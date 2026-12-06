@@ -48,19 +48,45 @@ const ProjectCard = ({ project, index }) => {
       <h3 className={classes.name}>{project.name}</h3>
       <div className={classes.body}>
         <p>{project.description}</p>
+        {project.devs?.length > 0 && (
+          <p className={classes.devs}>
+            Built by{" "}
+            {project.devs.map((dev, i) => (
+              <span key={dev.name}>
+                {i > 0 && ", "}
+                {dev.linkedin
+                  ? <a href={dev.linkedin} target="_blank" rel="noreferrer">{dev.name}</a>
+                  : dev.name}
+              </span>
+            ))}
+          </p>
+        )}
         <div className={classes.actions}>
           {project.underDevelopment
             ? <span className={classes.cta + " " + classes.pending}>Under Development</span>
             : project.link && (internal
               ? <Link to={project.link} className={classes.cta}>{cta}</Link>
               : <a href={project.link} target="_blank" rel="noreferrer" className={classes.cta}>{cta}</a>)}
-          <a href={project.repo} target="_blank" rel="noreferrer" className={classes.repo} aria-label={project.name + " on GitHub"} title="GitHub">
-            <GithubIcon />
-          </a>
+          {project.repo && (
+            <a href={project.repo} target="_blank" rel="noreferrer" className={classes.repo} aria-label={project.name + " on GitHub"} title="GitHub">
+              <GithubIcon />
+            </a>
+          )}
         </div>
       </div>
     </motion.article>
   )
+}
+
+// Map keeps insertion order, so semesters show in the order PROJECTS lists them
+const semesters = new Map()
+for (const project of PROJECTS) {
+  if (!semesters.has(project.semester)) semesters.set(project.semester, [])
+  semesters.get(project.semester).push(project)
+}
+// Within a semester: finished projects first, then A to Z
+for (const projects of semesters.values()) {
+  projects.sort((a, b) => !!a.underDevelopment - !!b.underDevelopment || a.name.localeCompare(b.name))
 }
 
 const Projects = () => {
@@ -91,11 +117,16 @@ const Projects = () => {
       >
         {DESCRIPTION}
       </motion.p>
-      <div className={classes.grid}>
-        {PROJECTS.map((project, index) => (
-          <ProjectCard key={project.name} project={project} index={index} />
-        ))}
-      </div>
+      {[...semesters].map(([semester, projects]) => (
+        <section key={semester} className={classes.semester}>
+          <h2 className={classes.semesterTitle}>{semester}</h2>
+          <div className={classes.grid}>
+            {projects.map((project, index) => (
+              <ProjectCard key={project.name} project={project} index={index} />
+            ))}
+          </div>
+        </section>
+      ))}
     </main>
   )
 }

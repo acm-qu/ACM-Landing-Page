@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 
-const DEFAULT_TITLE = "ACM QU Chapter";
+const DEFAULT_TITLE = document.title; // the one in index.html
 
 export const usePageTitle = (title:string) => {
   useEffect(() => {

@@ -1,41 +1,72 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&family=JetBrains+Mono:ital,wght@0,100..800;1,100..800&display=swap');
+@font-face { font-family: Lexend; src: url('../fonts/lexend.woff2') format('woff2'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: Anybody; src: url('../fonts/anybody.woff2') format('woff2'); font-weight: 900; font-stretch: 50% 150%; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('../fonts/jetbrains-mono.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+/* Arial stretched to Lexend's width, so nothing jumps when Lexend arrives */
+@font-face { font-family: 'Lexend Fallback'; src: local('Arial'); size-adjust: 109.5%; ascent-override: 91.3%; descent-override: 22.8%; line-gap-override: 0%; }
 
 :root {
-  /* Colors Variables */
-  --white: #fbfafb;
-  --black: #010000;
-  --gray: #373637;
-  --light-gray: #706d70;
-  --primary: #3ae4d1;
-  --primary-mid: #2fbbab;
-  --primary-dark: #42a7ae;
-  --icon-gradient: linear-gradient(to bottom, rgba(58, 228, 209, 1) 0%, rgba(40, 164, 150, 1) 100%);
-  /* Fonts Variables */
-  --title: "Lexend", serif;
-  --paragraph: "Poppins", sans-serif;
+  --teal: #3ae4d1;
+  --ink: #010000;
+  --paper: #fbfafb;
+  --orange-ink: #c8410b; /* orange text on paper */
+  --pink: #f05781; --yellow: #f3e540; --green: #6cc68c; /* the floors of the three things we do */
+  --gray: #706d70; /* quiet text on paper */
+  --ash: #9b989b; /* quiet text on ink */
+
+  --display: Anybody, 'Arial Black', sans-serif; /* its O is ACMO's eye */
+  --sans: Lexend, 'Lexend Fallback', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace; /* ACMO's own voice, nothing else */
+
+  --gutter: clamp(20px, 3.4vw, 72px);
+  --round: 99px; /* for everything people press. Blocks and photos have square corners */
+  --top: 88px; /* the room the menu needs at the top of the screen */
+  --bar: 0px; /* and at the bottom, on phones */
+  --snap: cubic-bezier(.68, -.55, .265, 1.55); /* the robot's own easing for its faces */
+  --settle: cubic-bezier(0, .8, .2, 1);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 120px;
-
+@media (max-width: 800px) {
+  :root { --top: 24px; --bar: calc(66px + env(safe-area-inset-bottom, 0px)); }
+  html { scroll-padding-bottom: var(--bar); } /* whatever gets the focus is never behind the menu */
 }
 
-h1,
-h2,
-h3,
-h4,
-h5,
-h6 {
-  font-family: "Lexend", sans-serif;
-  font-optical-sizing: auto;
-  font-style: normal;
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+body {
+  font: 400 clamp(17px, 1.2vw, 21px)/1.5 var(--sans);
+  color: var(--ink);
+  background: var(--teal);
+  -webkit-font-smoothing: antialiased;
 }
 
-.mono {
-  font-family: "JetBrains Mono", monospace;
-  font-optical-sizing: auto;
-  font-weight: 700;
-  font-style: normal;
-  color: white;
+h1, h2, h3 { font: 900 1em/.86 var(--display); letter-spacing: -.02em; text-wrap: balance; }
+h1, h2 { text-transform: uppercase; }
+h3 { font-stretch: 80%; line-height: .95; }
+a { color: inherit; }
+button { font: inherit; color: inherit; cursor: pointer; }
+main { min-height: 100vh; } /* while a page loads, the footer waits below the screen */
+main > * + *, main + footer { margin-top: -1px; scroll-margin-top: -1px; } /* sections overlap, or on some screens a hair of teal shows between them. Links stop below the shared pixel */
+img, svg { display: block; }
+img { max-width: 100%; height: auto; }
+ul, ol { list-style: none; }
+
+:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px; }
+[tabindex='-1']:focus-visible { outline: 0; } /* a section that a link jumped to */
+::selection { color: var(--teal); background: var(--ink); }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.skip-link {
+  position: fixed; top: 12px; left: 12px; z-index: 20;
+  padding: 14px 20px;
+  color: var(--paper); background: var(--ink); border-radius: var(--round);
+  transform: translateY(-200%);
+}
+.skip-link:focus { transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }

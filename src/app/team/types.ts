@@ -1,13 +1,14 @@
-export interface ITeamMember {
-  readonly name: string;
-  readonly role: string;
-  readonly image: string;
-  readonly borderColor: string;
-  readonly quote?: string;
-};
+import type { TEAMS } from "./content"
 
-export interface ITeamMemberCardProps extends ITeamMember {
-  animKey: string;
+export interface IMember {
+  readonly name: string; // the first word goes in big letters
+  readonly role: string;
+  readonly team: keyof typeof TEAMS;
+  readonly photo?: string;
+  readonly quote?: string;
 }
 
-export type Year = `${number}`
+export interface IBoard {
+  readonly year: number;
+  readonly members: readonly IMember[];
+}

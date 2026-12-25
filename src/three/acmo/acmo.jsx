@@ -11,13 +11,15 @@ import aoUrl from './ao.webp'
 import shadowUrl from './shadow.webp'
 
 const std = (color, roughness, metalness, more) => new MeshStandardMaterial({ color, roughness, metalness, ...more })
+// The lamp burns a white hole into his face when the glass mirrors it. The soft boxes around him may stay in it
+const withoutLamp = shader => { shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', '$&\nreflectedLight.directSpecular = vec3(0.);') }
 const makeMaterials = (aoMap, screen) => ({
   Shell: std('#0d0d0f', .62, 0), Hull: std('#141518', .4, .35), Trim: std('#b9bcc0', .32, 1),
   // Only the hull mesh is unwrapped for the baked shading
   hull: { Hull: std('#141518', .4, .35, { aoMap, side: DoubleSide }), Trim: std('#a9acb0', .34, 1, { aoMap }), Deck: std('#1310a0', .42, .1, { aoMap }) },
   Part: std('#fff', .5, .1, { vertexColors: true }),
   Steel: std('#8d9092', .42, 1), Dark: std('#1b1c1f', .5, .6), Cable: std('#efefec', .45, 0),
-  Screen: std('#000', .1, 0, { emissive: '#fff', emissiveMap: screen, toneMapped: false }),
+  Screen: std('#000', .1, 0, { emissive: '#fff', emissiveMap: screen, toneMapped: false, onBeforeCompile: withoutLamp }),
 })
 
 // Not a preload link with useLoader: Safari downloads such a file twice

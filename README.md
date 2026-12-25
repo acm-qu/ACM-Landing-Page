@@ -18,6 +18,10 @@ Repository of our landing page, a quick overview of the main benefits and featur
 - Everything people press is round (`border-radius: var(--round)`), everything else has square corners
 - Recommended to follow commit messages convention, but its not that big of a deal u can commit "67" and its fine
 
+### The loading screen
+- It is drawn in index.html, so that it is there before anything else has arrived
+- Every line that runs into the logo is a real file and lights up when that file is here. src/app/loading decides what the page waits for. After 5 seconds it opens anyway
+
 ### ACMO and the other 3D models
 - There is one 3D canvas for the whole site (src/three). It loads after the page, and every section has to work without it
 - A section only says where ACMO stands and what face it makes, with a list called `CUES`. The poses are explained at the top of src/three/director.js, the rest of the list at `useStation` in src/three/bridge.js

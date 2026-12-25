@@ -2,7 +2,7 @@ import { use, useEffect, useMemo, useRef } from 'react'
 import { useFrame, useLoader, useThree } from '@react-three/fiber'
 import { Box3, CanvasTexture, DoubleSide, MathUtils, Matrix4, MeshStandardMaterial, NoColorSpace, SRGBColorSpace, TextureLoader, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { stage } from '../bridge'
+import { download, stage } from '../bridge'
 import { createFace } from './face'
 import { BELT, PARTS } from './rig'
 import { LINKS, TRACK_LENGTH, TRACK_X, WHEEL_RADIUS, trackAt } from './track'
@@ -23,7 +23,7 @@ const makeMaterials = (aoMap, screen) => ({
 })
 
 // Not a preload link with useLoader: Safari downloads such a file twice
-const loaded = (stage.model ?? fetch(model).then(r => r.arrayBuffer())).then(file => new GLTFLoader().parseAsync(file, ''))
+const loaded = download(model).file.then(file => new GLTFLoader().parseAsync(file, ''))
 
 const m4 = new Matrix4(), side = new Vector3(), up = new Vector3(), back = new Vector3(), spot = new Vector3(), at = [0, 0, 0, 0]
 /** How far one part has moved out. Parts leave one after the other */

@@ -1,5 +1,5 @@
-import { Component, lazy, Suspense, useEffect, useRef, useState } from 'react'
-import { setStatus, stage, useLine, useStage } from '../../three/bridge'
+import { Component, lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { download, setStatus, stage, useLine, useStage } from '../../three/bridge'
 import model from '../../three/acmo/acmo.glb?url'
 import { DROPPED, LIFTED, POKE, POKES, THROWN } from './content'
 import { ready, speak } from './voice'
@@ -30,13 +30,9 @@ const Acmo = () => {
   const line = useLine(), live = useStage() === 'live'
   const bubble = useRef(), touch = useRef()
 
-  useEffect(() => {
-    // The words and the pictures come first, 3D waits until the browser is idle
-    const idle = window.requestIdleCallback ?? setTimeout
-    const go = () => idle(() => { if (canRender()) { stage.model ??= fetch(model).then(r => r.arrayBuffer()); setStart(true) } else setStatus('still') })
-    if (document.readyState === 'complete') { go(); return }
-    addEventListener('load', go, { once: true })
-    return () => removeEventListener('load', go)
+  // The model does not wait for the 3D code. In a layout effect, so that the loading screen knows at once if there will be any 3D
+  useLayoutEffect(() => {
+    if (canRender()) { download(model); setStart(true) } else setStatus('still')
   }, [])
 
   useEffect(() => {

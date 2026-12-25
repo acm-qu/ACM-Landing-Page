@@ -5,7 +5,7 @@ import { Acmo } from './acmo/acmo'
 import { moveAt } from './acmo/body'
 import { ACMO_HEIGHT, createRig } from './acmo/rig'
 import { TRACK_X } from './acmo/track'
-import { say, stage } from './bridge'
+import { NAP, say, stage } from './bridge'
 import { cueNear, layCues, poseAt, stillAt } from './director'
 import { fly } from './flight'
 import { Props } from './props/props'
@@ -159,7 +159,7 @@ function Guide({ rig, onStatus }) {
 
     // The page shows a picture of him asleep while he loads. He takes over from it, then wakes up
     if (first) { ready.current = now; requestAnimationFrame(() => onStatus('live')) }
-    const waking = now - ready.current < 900
+    const waking = now - Math.max(ready.current, stage.seen) < NAP
     const cue = !waking && !goal.hidden && cueNear(laid.current, scrollY, size.height * .12)
     if (stage.mood && now > stage.mood.until) stage.mood = null
     if (cue?.line && !stage.mood && !said.current.has(cue)) { said.current.add(cue); say(cue.line, goal.face) }
@@ -168,7 +168,7 @@ function Guide({ rig, onStatus }) {
     rig.face = waking ? 'idle' : mood?.face ?? goal.face
     rig.voice = stage.sound ? stage.sound() : mood && now < mood.hush ? 1 : 0; rig.asleep = waking || (!mood && goal.asleep)
     rig.still = still; rig.paint = stage.paint
-    if ((awake.current = Boolean(busy || mood || waking))) invalidate()
+    if ((awake.current = Boolean(busy || mood || (waking && stage.seen < Infinity)))) invalidate()
 
     const left = p.x * size.width, tall = p.size * size.height, feet = p.y * size.height
     const gone = goal.hidden || Math.abs(scrollY - m.scroll) > size.height * .5 // his words stay where he said them

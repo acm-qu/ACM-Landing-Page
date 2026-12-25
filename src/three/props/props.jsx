@@ -1,8 +1,8 @@
-import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
-import { useFrame, useLoader } from '@react-three/fiber'
+import { Suspense, use, useEffect, useMemo, useRef, useState } from 'react'
+import { useFrame } from '@react-three/fiber'
 import { Box3, Group, MathUtils, MeshStandardMaterial, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { stage } from '../bridge'
+import { download, stage } from '../bridge'
 import model from './props.glb?url'
 
 const { clamp, damp } = MathUtils
@@ -22,16 +22,18 @@ const MODELS = {
   hammer: { rest: [.1, -.5, -.45], move: (o, t) => { o.rotation.z += t < .55 ? arc(t / 1.1) * .8 : .8 * (1 - (t - .55) / .45) - arc((t - .55) / .45) * 1.1 } }, // winds up and hits
 }
 
-/** The models are only downloaded when a box for one comes near the screen */
+let loaded
+
+/** The models are built behind the loading screen, or when a box for one comes near the screen on a page that people went on to */
 export function Props({ still }) {
   const [near, setNear] = useState(false)
-  useFrame(({ size }) => { if (!near && [...stage.props.keys()].some(el => el.getBoundingClientRect().top < size.height * 2.5)) setNear(true) })
+  useFrame(({ size }) => { if (!near && [...stage.props.keys()].some(el => stage.seen === Infinity || el.getBoundingClientRect().top < size.height * 2.5)) setNear(true) })
   return near && <Suspense fallback={null}><Things still={still} /></Suspense>
 }
 
 /** Stands a model in the box of every <Prop> on the page */
 function Things({ still }) {
-  const { nodes } = useLoader(GLTFLoader, model), root = useRef()
+  const { scene } = use(loaded ??= download(model).file.then(file => new GLTFLoader().parseAsync(file, ''))), root = useRef()
   const materials = useMemo(() => ({
     Matte: new MeshStandardMaterial({ vertexColors: true, roughness: .45 }),
     Metal: new MeshStandardMaterial({ vertexColors: true, roughness: .28, metalness: 1 }),
@@ -39,7 +41,7 @@ function Things({ still }) {
   useEffect(() => () => Object.values(materials).forEach(m => m.dispose()), [materials])
 
   const stand = (el, prop) => {
-    const object = new Group(), body = new Group(), thing = nodes[prop.name].clone(true)
+    const object = new Group(), body = new Group(), thing = scene.getObjectByName(prop.name).clone(true)
     thing.traverse(o => { if (o.isMesh) o.material = materials[o.material.name] })
     // Centred, and one unit big in the pose it rests in
     body.add(thing); object.add(body)

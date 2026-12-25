@@ -1,10 +1,12 @@
 import { useEffect, useSyncExternalStore } from 'react'
 
+export const NAP = 1300 // how long he sleeps on once people can see him, in milliseconds. The loading screen needs most of it to go away
+
 // The one thing the page and the 3D chunk share. Never import three here: sections
 // use this file, and three only loads after the page is readable.
 export const stage = {
   stations: new Set(), // { el, cues }, see useStation
-  model: null, // the download of his model. The page starts it while the 3D code is still on its way
+  seen: Infinity, // when the loading screen opened, see reveal. He sleeps behind it
   pointer: null, // [x, y] from -1 to 1, null on touch screens
   mood: null, // { face, since, hush, until } wins over the current cue
   sound: null, // () => 0, 1 or 2 while a recording of his voice plays: how wide his mouth is
@@ -38,6 +40,27 @@ export function useStation(ref, cues) {
   }, [ref, cues])
 }
 
+const models = new Map()
+/** Downloads a 3D model, once for everybody who asks. file: the promise of all of it. done: how much is here, from 0 to 1 */
+export function download(url) {
+  if (models.has(url)) return models.get(url)
+  const model = { done: 0 }
+  models.set(url, model)
+  model.file = fetch(url).then(async ({ body }) => {
+    const reader = body.getReader(), parts = []
+    let got = 0, size
+    for (let part; (part = (await reader.read()).value);) {
+      // A .glb says how long it is in its bytes 8 to 11. The server does not when it compresses
+      if (!parts.length && part.length > 11) size = new DataView(part.buffer, part.byteOffset).getUint32(8, true)
+      parts.push(part); got += part.length
+      if (size) model.done = Math.min(got / size, 1)
+    }
+    model.done = 1
+    return new Blob(parts).arrayBuffer()
+  })
+  return model
+}
+
 const readers = new Set()
 let status = 'off', line = '', hush
 const tell = () => readers.forEach(read => read())
@@ -45,12 +68,20 @@ const subscribe = read => { readers.add(read); return () => readers.delete(read)
 
 /** 'off' while loading, 'live' once ACMO is on the page, 'still' when 3D is not available */
 export const useStage = () => useSyncExternalStore(subscribe, () => status)
+/** Whether the loading screen is out of the way */
+export const useSeen = () => useSyncExternalStore(subscribe, () => stage.seen < Infinity)
 /** What ACMO is saying right now */
 export const useLine = () => useSyncExternalStore(subscribe, () => line)
 
 export function setStatus(next) {
   status = document.documentElement.dataset.acmo = next
   tell()
+}
+
+/** The loading screen opens. Whatever starts now, people see it */
+export function reveal() {
+  stage.seen = performance.now()
+  tell(); stage.wake()
 }
 
 /**

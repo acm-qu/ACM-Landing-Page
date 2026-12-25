@@ -3,7 +3,7 @@ import acmo from '../../three/acmo/acmo.glb?url'
 import { download, reveal, stage } from '../../three/bridge'
 import props from '../../three/props/props.glb?url'
 
-const PATIENCE = 5000 // milliseconds. On a slow connection the page opens then, and the rest arrives while people read
+const PATIENCE = 10000 // milliseconds in which nothing at all arrives. Then the connection is dead, and the page opens with what it has
 
 /** Everything this page needs. Each one tells how much of it is here, from 0 to 1 */
 function list() {
@@ -70,7 +70,10 @@ async function leave(screen) {
     reveal()
     play(door, { transform: ['none', 'scale(3.5)'], opacity: [1, 0] }, { duration: 440, easing: 'cubic-bezier(.5, 0, .9, .6)' })
     await play(board, flight, { duration: 1000 })
-  } finally { screen.remove(); bars.content = '#3ae4d1' }
+  } finally {
+    screen.remove(); bars.content = '#3ae4d1'
+    if (document.documentElement.dataset.acmo === 'live') download(props) // for the next page, if this one had none
+  }
 }
 
 /** The screen itself is in index.html, so that it is there before any of this has arrived */
@@ -80,11 +83,15 @@ const Loading = () => {
     if (!screen || screen.dataset.lit) return
     screen.dataset.lit = true
     const parts = list(), [wires, frame] = ['.wire', '.frame'].map(lines => [...screen.querySelectorAll(lines)].map(light))
+    let most = 0, idle = 0, last = performance.now()
     const look = () => {
       const done = parts.map(part => part()), all = done.reduce((sum, part) => sum + part) / done.length
       wires.forEach((show, i) => show(done[i * 17 % wires.length % done.length])) // 17 scatters the files over the board
       frame.forEach(show => show(all))
-      if (all < 1 && performance.now() < PATIENCE) requestAnimationFrame(look)
+      const now = performance.now()
+      idle = all > most ? 0 : idle + Math.min(now - last, 100) // a tab in the background gets no frames, that time does not count
+      most = Math.max(most, all); last = now
+      if (all < 1 && idle < PATIENCE) requestAnimationFrame(look)
       else { frame.forEach(show => show(1)); leave(screen) }
     }
     requestAnimationFrame(look)

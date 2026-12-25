@@ -1,0 +1,44 @@
+.highlights { container-type: inline-size; overflow-x: clip; padding-top: max(var(--top), 11.5svh); color: var(--paper); background: var(--ink); }
+
+.title { margin: 0 var(--gutter) 20px; font-size: calc((100cqi - 2 * var(--gutter)) / var(--em)); line-height: .8; }
+
+.band {
+  position: relative;
+  display: flex; flex-direction: column; justify-content: center; gap: clamp(18px, 3.6svh, 44px);
+  min-height: min(66svh, 42cqi); padding: 48px var(--gutter);
+  color: var(--ink);
+  --column: calc(100cqi - 2 * var(--gutter));
+  --word: calc(var(--column) * .66);
+  -webkit-tap-highlight-color: transparent;
+}
+.band + .band { margin-top: -1px; } /* no hair of ink between them */
+/* The second word stands on the right. Where a word fills the column, this is the gutter again */
+.band:nth-child(even) { padding-left: calc(100cqi - var(--gutter) - var(--word)); }
+
+.word { width: var(--word); margin-bottom: -.12em; font-size: calc(var(--word) / 2.6); line-height: .8; transform-origin: 0; }
+.text { max-width: 21em; font-size: clamp(20px, 1.85vw, 28px); font-weight: 500; line-height: 1.35; text-wrap: pretty; }
+
+/* A square that hangs into the next band. The laptop is lower than it is wide, so it has air under it and hangs deeper */
+.thing { --size: min(48cqi, 80svh); --hang: calc(var(--size) * .1); position: absolute; bottom: calc(var(--hang) * -1); width: var(--size); height: var(--size); pointer-events: none; }
+.laptop { --size: min(42cqi, 80svh); --hang: calc(var(--size) * .18); right: -4cqi; }
+.people { --size: min(38cqi, 70svh); left: -1cqi; }
+.hammer { --hang: calc(var(--size) * -.04); right: 3.5cqi; } /* whoever comes through the link to the events doesn't see its end */
+
+/* A word is squeezed until it shows up */
+@media (prefers-reduced-motion: no-preference) {
+  .word { transition: scale .7s cubic-bezier(.3, 1.5, .5, 1); }
+  [data-state='away'] .word { scale: .5 1; }
+}
+
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+  .band { gap: 4.6cqi; min-height: 0; padding-block: 6.7cqi 40px; --word: var(--column); }
+  .text { font-size: clamp(17px, 4.5vw, 28px); }
+  /* In the flow, so it never stands on the text */
+  .thing { --size: min(72cqi, 42svh); position: static; align-self: flex-end; margin-bottom: calc(var(--hang) * -1 - 40px); }
+  .laptop { --size: min(82cqi, 48svh); margin-top: calc(var(--size) * -.1); }
+  .people { --size: min(76cqi, 45svh); align-self: center; }
+}
+
+/* Without 3D the words get all of the width */
+:global(html[data-acmo='still']) .band { --word: var(--column); }
+:global(html[data-acmo='still']) .thing { display: none; }

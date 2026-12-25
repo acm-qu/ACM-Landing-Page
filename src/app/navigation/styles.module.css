@@ -1,0 +1,36 @@
+/* Not quite black, so its shape shows on the black sections too */
+.bar {
+  position: fixed; top: 14px; right: var(--gutter); z-index: 10;
+  display: flex; justify-content: space-between;
+  height: 58px; padding: 6px;
+  white-space: nowrap;
+  color: var(--paper); background: #1b1c1e; border-radius: var(--round);
+  --focus: var(--teal);
+}
+.bar ul { display: flex; padding-left: 8px; }
+
+.bar a {
+  display: grid; place-items: center;
+  height: 100%; padding: 0 16px;
+  font-size: 16px; font-weight: 500;
+  text-decoration: none; border-radius: var(--round);
+}
+.bar .join { padding: 0 24px; font-weight: 700; color: var(--ink); background: var(--teal); transition: background .2s; }
+/* Phones keep the hover look after a tap, that would point at the wrong section */
+@media (hover: hover) {
+  .bar li a:hover { color: var(--teal); }
+  .bar .join:hover { background: var(--paper); }
+}
+
+/* Windows contrast themes take the black away */
+@media (forced-colors: active) { .bar { border: 1px solid; } }
+
+/* On phones it moves to the bottom, where the thumb is. All of the links, no menu to open */
+@media (max-width: 800px) {
+  .bar { inset: auto 8px calc(var(--bar) - 58px); max-width: 560px; height: 56px; margin: auto; }
+  .bar ul { flex: 1; padding-left: 4px; }
+  .bar li { flex: 1 1 auto; } /* they share the space that is left */
+  .bar a { padding: 0; font-size: clamp(13px, 3.8vw, 17px); }
+  .bar .join { padding: 0 clamp(10px, 8.6vw - 17px, 26px); }
+  :global(:root:has(textarea:focus)) .bar { visibility: hidden; } /* it would sit between the keyboard and the button */
+}

@@ -1,146 +1,77 @@
-import './team.css'
+import { useEffect, useRef, useState } from 'react'
+import { useStation } from '../../three/bridge'
+import Cut from '../cut/cut'
+import Prop from '../prop/prop'
+import { BOARDS, PAST, TEAMS, TEXT, TITLE } from './content'
+import { snug } from './snug'
+import classes from './styles.module.css'
 
-import { PRESIDENTS, HEADS, PAST_PRESIDENTS, PAST_HEADS } from './content';
-import { TeamMemberCard } from './_components/card';
-import { AnimatePresence, motion, cubicBezier } from 'motion/react';
+// This one is about the people, so ACMO waits outside
+const AWAY = { x: 1.5, y: .95, size: .5, hidden: true }
+const CUES = [{ at: 0, shift: -.1, wide: AWAY }, { at: 1, shift: -.5, wide: AWAY }]
 
-import { useState, useMemo } from 'react';
+const [board, ...past] = BOARDS
+const NAME = snug(board.members.map(({ name }) => name.split(' ')[0].toUpperCase())) // so all names are equally tall
 
-export default function Team() {
+const Member = ({ name, role, team, photo, quote }) => {
+  const [first, ...rest] = name.split(' '), crowned = !photo && role === 'President' && !(quote?.length > 4)
+  const card = useRef(), [here, setHere] = useState(false)
 
-  const secondRowStyle = {
-    display: 'flex',
-    flexWrap: 'wrap',
-    justifyContent: 'center',
-    gap: '1rem 0px',      // row gap 2rem, column gap 3rem for second row
-    margin: '0px auto 4rem 0',
-  };
-
-  const firtRowStyle = {
-    ...secondRowStyle,
-    margin: '94px auto 3rem 0',
-  }
-
-  const [currentYear, setCurrentYear] = useState("2026");
-
-  const presidents = useMemo(() => PAST_PRESIDENTS[currentYear] || PRESIDENTS, [currentYear]);
-  const heads = useMemo(() => PAST_HEADS[currentYear] || HEADS, [currentYear]);
-
-  const pastYears = Object.keys(PAST_PRESIDENTS).toSorted((a, b) => +b - +a); // Sort years in descending order
+  useEffect(() => {
+    // A card is there once its top has come up a quarter of the screen. Also far above the screen: on the way
+    // up, portraits that still wait would lie on the names
+    const watch = new IntersectionObserver(seen => { if (seen.at(-1).isIntersecting) { setHere(true); watch.disconnect() } }, { rootMargin: '9999px 0px -25%' })
+    watch.observe(card.current)
+    return () => watch.disconnect()
+  }, [])
 
   return (
-    <section
-      id="team"
-      style={{
-        textAlign: 'center',
-        margin: '144px auto 0px auto',
-        maxWidth: '1147px',
-        padding: '1rem',
-      }}
-    >
-      <h2
-        style={{
-          fontSize: '28px',
-          fontWeight: 400,
-          fontFamily: 'Lexend, sans-serif',
-          lineHeight: 1.2,
-        }}
-      >
-        {currentYear !== "2026" ? "Past Board Members" : "The Board"}
-      </h2>
-      {/* Past year selection */}
-      <AnimatePresence>
-        {currentYear !== "2026" && (
-          <motion.div style={{
-            display: "flex",
-            gap: "8px",
-            width: "fit-content",
-            margin: "16px auto",
-            }}
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5, ease: cubicBezier(0.00, 0.60, 0.01, 0.99) }}
-          >
-            <motion.div 
-              style={{
-                position: "absolute",
-                height: "40px",
-                borderRadius: "99px",
-                width: "100px",
-                background: "var(--primary-dark)"
-              }} 
-              initial={{ x: pastYears.indexOf(currentYear) * 108 }}
-              animate={{ x: pastYears.indexOf(currentYear) * 108 }}
-              transition={{
-                duration: 1,
-                ease: cubicBezier(0.66, 0.01, 0.01, 0.99),
-              }}
-            />
-            {
-              pastYears.map((year) => (
-                <button
-                  key={year}
-                  onClick={() => setCurrentYear(year)}
-                  style={{
-                    all: "unset", 
-                    position: "relative",
-                    zIndex: 2,
-                    borderRadius: "9999px",
-                    color: currentYear === year ? "var(--white)" : "var(--primary-dark)",
-                    width: "100px",
-                    height: "40px",
-                    cursor: "pointer",
-                    transition: "1s cubic-bezier(0.51, 0.00, 0.01, 0.99)",
-                  }}
-                >
-                  {year}
-                </button>
-              ))
-            }
-
-          </motion.div>
-        )}
-      </AnimatePresence>
-      
-
-      {/* First row: presidents */}
-      <motion.div layout style={firtRowStyle}>
-        <AnimatePresence mode="wait">
-          {presidents.map((member) => (
-            <TeamMemberCard 
-              key={member.name + (currentYear !== "2026" ? "-past" : "-current")} 
-              animKey={member.name + (currentYear !== "2026" ? "-past" : "-current")} 
-              {...member} />
-          ))}
-        </AnimatePresence>
-      </motion.div>
-
-      {/* Second row: heads */}
-      <motion.div layout style={secondRowStyle}>
-        <AnimatePresence mode="wait">
-          {heads.map((member) => (
-            <TeamMemberCard 
-              key={member.name + (currentYear !== "2026" ? "-past" : "-current")} 
-              animKey={member.name + (currentYear !== "2026" ? "-past" : "-current")} 
-              {...member} />
-          ))}
-        </AnimatePresence>
-      </motion.div>
-      <a 
-      href="#team"
-      style={{
-        all: "unset",
-        padding: "8px 32px",
-        borderRadius: "9999px",
-        border: "2px solid var(--primary-dark)",
-        color: "var(--primary-dark)",
-        margin: "24px 0",
-        cursor: "pointer",
-      }}
-        onClick={() => setCurrentYear(prev => prev === "2026" ? "2025" : "2026")}
-      >
-        {currentYear === "2026" ? "View Past Team Leaders" : "View Current Team"}
-      </a>
-    </section>
-  );
+    <li ref={card} className={classes.member} data-here={here} style={{ '--colour': TEAMS[team] }}>
+      {crowned
+        ? <blockquote className={classes.crowned}><Prop name="crown" className={classes.crown} active={here} /><Cut em={.92}>{quote ?? first[0]}</Cut></blockquote>
+        : <>
+          {quote && <blockquote className={classes.quote}>“{quote}”</blockquote>}
+          {photo
+            ? <img src={photo} width="936" height="774" alt={`Portrait of ${name}`} loading="lazy" />
+            : <span className={classes.letter} aria-hidden="true"><Cut em={.8}>{first[0]}</Cut></span>}
+        </>}
+      <h3 aria-label={name}><Cut em={NAME} style={{ fontSize: '1em' }}>{first.toUpperCase()}</Cut> <span>{rest.join(' ')}</span></h3>
+      <p>{role}</p>
+    </li>
+  )
 }
+
+const Team = () => {
+  const section = useRef()
+  useStation(section, CUES)
+
+  return (
+    <section ref={section} id="team" className={classes.team}>
+      <h2 aria-label={TITLE}><Cut em={7.5}>{TITLE.toUpperCase()}</Cut></h2>
+      <p className={classes.text}>{TEXT}</p>
+      <ul className={classes.board} style={{ '--people': board.members.length > 6 ? Math.ceil(board.members.length / 2) : board.members.length, '--name': NAME }}>
+        {board.members.map(member => <Member key={member.name} {...member} />)}
+      </ul>
+
+      <h3 className={classes.before}>{PAST}</h3>
+      <div className={classes.past}>
+        {past.map(({ year, members }) => (
+          <div key={year}>
+            <h4>{year}</h4>
+            <ul>
+              {members.map(({ name, role, team, photo, quote }) => (
+                <li key={name} style={{ '--colour': TEAMS[team] }}>
+                  <span className={classes.face} aria-hidden="true">{photo ? <img src={photo} width="320" height="261" alt="" loading="lazy" /> : name[0]}</span>
+                  <p><strong>{name}</strong> {role}</p>
+                  {quote && <blockquote>“{quote}”</blockquote>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default Team

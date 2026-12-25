@@ -1,0 +1,46 @@
+/* The stage moves both of these to wherever ACMO is */
+.bubble, .touch { position: fixed; top: 0; left: 0; z-index: 3; }
+
+.bubble { pointer-events: none; }
+
+/* Same box as the real ACMO remote: black, teal edge, hard teal shadow */
+.bubble p {
+  position: absolute;
+  width: max-content;
+  max-width: min(280px, 70vw);
+  padding: 12px 16px;
+  font: 700 15px/1.35 var(--mono);
+  color: var(--paper);
+  background: var(--ink);
+  border: 2px solid var(--teal);
+  box-shadow: 5px 5px 0 var(--teal);
+  transform: translateX(-50%);
+  transform-origin: 0 0;
+  animation: speak .32s var(--snap);
+}
+
+@keyframes speak { from { opacity: 0; transform: translateX(-50%) translateY(-14px) scale(.8); } }
+
+.touch {
+  background: none;
+  border: 0;
+  cursor: grab;
+  touch-action: pan-y; /* up and down still scrolls the page, sideways picks him up */
+}
+.touch:active { cursor: grabbing; }
+
+.touch[hidden] { display: none; }
+
+/* Same maths as director.js and stage.jsx, so the live robot lands on top of his picture */
+.still {
+  --tall: min(var(--size) * 100svh, var(--fit) * 100vw / 1.2);
+  position: absolute;
+  top: calc(var(--y) * 100svh - var(--top) * var(--tall));
+  left: calc(var(--x) * 100% - var(--left) * var(--tall));
+  width: calc(var(--w) * var(--tall));
+  height: calc(var(--h) * var(--tall));
+  max-width: none;
+  pointer-events: none;
+}
+
+:global(html[data-acmo='live']) .still { opacity: 0; transition: opacity .2s .1s; }

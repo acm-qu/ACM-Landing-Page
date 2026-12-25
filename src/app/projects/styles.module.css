@@ -1,249 +1,108 @@
-.page {
-  max-width: 1120px;
-  margin: 0 auto;
-  padding: 180px 24px 128px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+/* ---------- The section on the home page ---------- */
+.wall { padding-top: calc(var(--top) + 1svh); background: var(--teal); }
+.head { container-type: inline-size; display: grid; grid-template-columns: 1fr auto; align-items: end; gap: clamp(20px, 3.6svh, 44px); padding: 0 var(--gutter) clamp(36px, 8svh, 90px); }
+.head h2 { grid-column: 1 / -1; font-size: calc(100cqi / 7); line-height: .8; }
+.head p { max-width: 23em; font-size: clamp(19px, 1.85vw, 34px); line-height: 1.35; text-wrap: balance; }
+
+/* The screen stands still until every project had its turn */
+.show {
+  --step: 36svh; /* the scrolling each of them gets */
+  --w: 45vw; --gap: 3.6vw; --left: calc(var(--gutter) + var(--w) + var(--gap));
+  --bay: calc(14svh + .555 * min(76svh, 46.7vw)); /* the lower edge of his tablet. The same y, size and fit as in teaser.jsx */
+  height: calc(100svh + (var(--n) - 1) * var(--step));
+  background: linear-gradient(to right, var(--teal) var(--left), var(--ink) 0);
+}
+.screen { position: sticky; top: 0; z-index: 2; height: 100svh; overflow: clip; } /* in front of him, with a hole for the tablet */
+.bay { position: absolute; inset: 0 0 auto var(--left); height: var(--bay); }
+.bay img { width: 100%; height: 100%; padding: var(--top) var(--gutter) 0 0; object-fit: cover; object-position: 50% 0; } /* without 3D */
+.steps { display: none; }
+
+.wall ul { display: flex; flex-direction: column; justify-content: center; width: var(--left); height: 100%; background: var(--teal); }
+.name { position: relative; z-index: 0; display: block; padding: 0 var(--gap) 0 var(--gutter); font: 900 min(var(--w) / 7, (100svh - 80px) / (.805 * var(--lines))) var(--display); text-decoration: none; }
+.name span { padding-top: .12em; line-height: .685; } /* capitals, so the space for descenders goes */
+[data-active='true'] .name { color: var(--teal); background: var(--ink); --focus: var(--teal); }
+
+.about {
+  position: absolute; inset: var(--bay) 0 0 var(--left);
+  display: flex; flex-direction: column; gap: .5em;
+  padding: clamp(20px, 4.4svh, 52px) var(--gutter) 0 var(--gap);
+  color: var(--paper); background: var(--ink);
+  font-size: clamp(20px, min(2.2vw, 3.9svh), 44px); line-height: 1.28;
+  opacity: 0; pointer-events: none;
+  --focus: var(--teal);
+}
+[data-active='true'] .about { opacity: 1; pointer-events: auto; }
+.about p { text-wrap: pretty; }
+.about p + p { font-size: clamp(17px, .6em, 24px); line-height: 1.4; color: var(--ash); }
+.about .links { margin-top: .5em; color: var(--paper); }
+.about .open { color: var(--ink); background: var(--teal); transition: background .2s; }
+.about .open:hover { color: var(--ink); background: var(--paper); }
+
+/* ---------- /projects ---------- */
+.page { container-type: inline-size; isolation: isolate; overflow: clip; padding: 0 var(--gutter); background: var(--paper); --gap: clamp(12px, 1.7vw, 36px); }
+.page h1 { padding-top: calc(var(--top) + 2svh); font-size: calc(100cqi / 4.4); line-height: .8; }
+.intro { max-width: 24em; margin: .9em 0 1.9em; font-size: clamp(20px, 2.3vw, 44px); line-height: 1.3; text-wrap: balance; }
+.page h2 { margin: 0 calc(-1 * var(--gutter)); padding: .5em var(--gutter) .32em; font-size: clamp(28px, 3.2vw, 60px); color: var(--teal); background: var(--ink); }
+
+.project { padding-top: clamp(52px, 7vw, 130px); scroll-margin-top: calc(var(--top) + 12px - clamp(52px, 7vw, 130px)); }
+.project h3 { font-size: calc(100cqi / 7); line-height: .73; }
+.what { margin-top: .7em; font-size: clamp(19px, 2vw, 38px); line-height: 1.32; text-wrap: pretty; }
+.more { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; margin-top: 1em; }
+.more a, .when { white-space: nowrap; }
+.more a:not(.open, .code) { padding: 12px 0; text-underline-offset: 4px; }
+.more a:hover { text-decoration-thickness: 3px; }
+
+/* The pictures stand on teal, from one side of the screen to the other */
+.pictures { position: relative; display: grid; gap: var(--gap); align-content: start; margin-top: clamp(28px, 3vw, 56px); padding: clamp(20px, 3.4vw, 64px) 0; }
+.pictures::before { content: ''; position: absolute; inset: 0 -100vw -1px; z-index: -1; background: var(--teal); }
+.pictures img { width: 100%; }
+
+@media (min-width: 700px) {
+  .project, .pictures { display: grid; grid-template-columns: var(--split); column-gap: var(--gap); }
+  .project h3, .pictures { grid-column: 1 / -1; }
+  .what, .more { align-self: baseline; }
 }
 
-.eyebrow {
-  color: var(--light-gray);
-  text-transform: uppercase;
-  letter-spacing: 8px;
-  font-family: var(--paragraph);
-  font-size: 16px;
-  text-align: center;
+/* ---------- Both ---------- */
+.links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 26px; white-space: nowrap; }
+.open, .unfinished { flex: none; padding: 0 34px; font-size: 19px; font-weight: 700; line-height: 60px; }
+.open { color: var(--paper); background: var(--ink); border-radius: var(--round); text-decoration: none; transition: color .2s; }
+.open:hover { color: var(--teal); }
+.unfinished { padding: 0 20px; line-height: 56px; border: 2px dashed; } /* square, there is nothing to press */
+.code { font-size: 19px; font-weight: 500; text-underline-offset: 5px; line-height: 48px; }
+.code:hover { text-decoration-thickness: 3px; }
+
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+  .head { grid-template-columns: 1fr; justify-items: start; }
+  .head h2 { width: 100%; font-size: calc(100cqi / 3.35); }
+  .show { --step: 44svh; --bay: calc(8svh + .555 * min(53svh, 96vw)); background: none; }
+
+  /* One project at a time under the TV, and a line that shows how many there are */
+  .bay { left: 0; }
+  .bay img { padding: var(--top) var(--gutter) 0; }
+  .wall ul { position: absolute; inset: var(--bay) 0 0; display: grid; width: auto; height: auto; color: var(--paper); background: var(--ink); }
+  .wall li { grid-area: 1 / 1; padding: clamp(30px, 6svh, 60px) var(--gutter) 0; opacity: 0; pointer-events: none; }
+  .wall li[data-active='true'] { opacity: 1; pointer-events: auto; }
+  .name { padding: 0; font-size: calc((100vw - 2 * var(--gutter)) / 7); }
+  .name::before { content: ''; position: absolute; inset: -6px 0; } /* room for a thumb */
+  .about { position: static; gap: 6px; padding: 1.1em 0 0; font-size: clamp(17px, 2.6svh, 26px); line-height: 1.35; }
+  .about .open, .about .unfinished { padding: 0 24px; font-size: 17px; line-height: 48px; }
+  .about .unfinished { padding: 0 16px; line-height: 44px; }
+  .steps { position: absolute; inset: calc(var(--bay) + clamp(12px, 2.4svh, 24px)) var(--gutter) auto; display: flex; gap: 4px; }
+  .steps i { flex: 1; height: 4px; background: var(--ash); opacity: .4; }
+  .steps [data-on='true'] { background: var(--teal); opacity: 1; }
 }
 
-.page h1 {
-  font-family: var(--title);
-  font-weight: 500;
-  font-size: 36px;
-  line-height: 1.2;
-  color: var(--black);
-  text-align: center;
-  margin: 12px 0 10px;
+/* Small phones, phones held sideways and a page at 300% are too low for the TV. There every project has its text under its name */
+@media (min-width: 500px) and (max-height: 560px), (max-height: 546px) {
+  .show, .screen { height: auto; background: var(--teal); }
+  .screen { position: relative; }
+  .bay, .steps { display: none; }
+  .wall ul { position: static; display: block; width: auto; height: auto; color: var(--ink); background: none; }
+  .wall li { padding: 24px 0 0; opacity: 1; pointer-events: auto; }
+  .name, [data-active='true'] .name { padding: 0 var(--gutter); font-size: calc((100vw - 2 * var(--gutter)) / 7); color: inherit; background: none; }
+  .about { position: static; margin-top: 10px; padding: 20px var(--gutter); opacity: 1; pointer-events: auto; }
 }
 
-.description {
-  font-family: var(--paragraph);
-  color: var(--gray);
-  font-size: 16px;
-  line-height: 1.6;
-  text-align: center;
-  max-width: 560px;
-  text-wrap: pretty;
-}
-
-.semester {
-  width: 100%;
-  margin-top: 72px;
-}
-
-/* "Fall 2026 ------" heading: the line fills the rest of the row */
-.semesterTitle {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  margin: 0;
-  font-family: var(--title);
-  font-weight: 500;
-  font-size: 24px;
-  color: var(--black);
-  white-space: nowrap;
-}
-
-.semesterTitle::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--gray);
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 340px));
-  justify-content: center;
-  gap: 48px;
-  margin-top: 32px;
-  width: 100%;
-}
-
-.card {
-  background: var(--white);
-  border: 1px solid var(--gray);
-  box-shadow: 4px 4px 0 0 var(--primary-mid);
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-}
-
-.card:hover {
-  transform: translate(-4px, -4px);
-  box-shadow: 8px 8px 0 0 var(--primary-mid);
-}
-
-/* Square-cornered image slot with a diamond placeholder until the
-   /public/projects/<name>.webp asset lands */
-.image {
-  position: relative;
-  aspect-ratio: 16 / 10;
-  background: var(--gray);
-  overflow: hidden;
-}
-
-.imagePlaceholder {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 14px;
-  height: 14px;
-  background: var(--primary);
-  transform: translate(-50%, -50%) rotate(45deg);
-}
-
-/* Screenshots sit side by side; shifting the strip one width swipes to the second */
-.slides {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  transition: transform 0.6s cubic-bezier(0, 0.72, 0.23, 0.99);
-}
-
-.slides img {
-  flex: 0 0 100%;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-@media (hover: hover) {
-  .card:hover .slides,
-  .card:focus-within .slides {
-    transform: translateX(-100%);
-  }
-}
-
-@media (hover: none) {
-  .flipped .slides {
-    transform: translateX(-100%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .slides {
-    transition: none;
-  }
-}
-
-/* Teal-to-transparent scrim that flows into the solid teal body below */
-.image::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 0;
-  background: linear-gradient(to top, rgba(58, 228, 209, 1) 0%, rgba(58, 228, 209, 0) 65%);
-}
-
-/* Solid ACM teal bar spanning the card, right below the scrim */
-.name {
-  background: var(--primary);
-  color: var(--black);
-  font-family: var(--title);
-  font-weight: 500;
-  font-size: 24px;
-  padding: 10px 22px 12px;
-  margin: 0;
-}
-
-.body {
-  padding: 18px 22px 22px;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.body p {
-  font-family: var(--paragraph);
-  font-size: 15px;
-  line-height: 1.6;
-  color: var(--gray);
-  letter-spacing: var(--tracking-body, 1px);
-  margin: 0;
-}
-
-/* Pinned to the card bottom, whatever the description length */
-.actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: auto;
-  padding-top: 24px;
-}
-
-.cta,
-.repo {
-  box-sizing: border-box;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  text-decoration: none;
-  border-radius: 9999px;
-  font-family: var(--paragraph);
-  font-size: 16px;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.cta {
-  gap: 8px;
-  padding: 5px 24px;
-  background: var(--primary);
-  color: var(--gray);
-  font-weight: 600;
-}
-
-.cta:hover {
-  background: var(--gray);
-  color: var(--primary);
-}
-
-/* Not a link: a static badge for projects still being built */
-.pending,
-.pending:hover {
-  background: transparent;
-  color: var(--gray);
-  border: 2px dashed var(--gray);
-  padding: 3px 22px;
-  cursor: default;
-}
-
-.repo {
-  width: 38px;
-  height: 38px;
-  background: transparent;
-  color: var(--primary-dark);
-  border: 2px solid var(--primary-dark);
-}
-
-.repo:hover {
-  color: var(--primary);
-  border-color: var(--primary);
-}
-
-.body .devs {
-  margin-top: 14px;
-  padding-top: 14px;
-  border-top: 1px solid var(--gray);
-  font-size: 14px;
-}
-
-.devs a {
-  color: var(--primary-dark);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.devs a:hover {
-  text-decoration: underline;
-}
+/* On the smallest phones both links still fit next to each other, a second line would be behind the menu */
+@media (max-width: 359px) { .about .links { column-gap: 14px; } .about .open { padding: 0 18px; } }

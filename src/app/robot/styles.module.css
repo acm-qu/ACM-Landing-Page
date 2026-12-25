@@ -1,0 +1,20 @@
+.robot {
+  position: relative; overflow: clip;
+  height: 100svh; min-height: 600px;
+  padding: 0 var(--gutter);
+  background: var(--teal);
+  --h: min(14.4vw, (100svh - 326px) / 2.5);
+}
+.title { padding-top: 104px; font-size: var(--h); line-height: .8; }
+
+.about { max-width: 27em; margin-top: 30px; font-size: clamp(17px, 1.42vw, 25px); line-height: 1.42; }
+.about p + p { margin-top: .5em; }
+.about a { white-space: nowrap; text-underline-offset: 4px; }
+.about a:hover { text-decoration-thickness: 3px; }
+.links a { display: inline-block; margin-right: 1.2em; font-weight: 700; line-height: 44px; }
+
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+  .robot { --h: min((100vw - 2 * var(--gutter)) / 4.2, (40svh - var(--top)) / 2.4); }
+  .title { padding-top: var(--top); }
+  .about { position: absolute; inset: auto var(--gutter) calc(var(--bar) + 14px); max-width: 32em; margin: 0; font-size: 16.5px; }
+}

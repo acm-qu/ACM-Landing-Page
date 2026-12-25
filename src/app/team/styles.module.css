@@ -1,0 +1,66 @@
+.team {
+  container-type: inline-size;
+  overflow: clip;
+  padding-block: clamp(92px, 12svh, 130px) clamp(90px, 16svh, 170px);
+  color: var(--paper); background: var(--ink);
+  --focus: var(--teal);
+}
+.team h2 { padding-inline: var(--gutter); font-size: calc((100cqi - 2 * var(--gutter)) / 7.5); line-height: .74; }
+.text { margin: clamp(8px, 1.4svh, 20px) var(--gutter) 0; font-size: clamp(18px, 1.7cqi, 30px); line-height: 1.35; }
+
+/* One block of colour per person, edge to edge. The first two rows are the block: what they say, and who says it */
+.board { --n: var(--people); --col: calc(100cqi / var(--n)); --pad: clamp(10px, 1cqi, 20px); display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); margin-top: clamp(22px, 3svh, 40px); }
+.member { display: grid; grid-row: span 4; grid-template: subgrid / 100%; margin-bottom: 40px; }
+.member::before { content: ''; grid-area: 1 / 1 / 3 / 2; margin-right: -1px; background: var(--colour); } /* reaches under the next one, black shows through between two half pixels */
+
+.quote {
+  position: relative; grid-area: 1 / 1; align-self: end;
+  margin: var(--pad) var(--pad) 26px; padding: .7em .8em .8em;
+  font-size: clamp(16px, 1.32cqi, 25px); font-weight: 600; line-height: 1.25;
+  color: var(--ink); background: var(--paper);
+  transform-origin: 40% calc(100% + 26px);
+}
+.quote::after { content: ''; position: absolute; top: calc(100% - 1px); left: 34%; width: 26px; height: 27px; background: inherit; clip-path: polygon(0 0, 100% 0, 100% 100%); }
+
+.member img, .letter { grid-area: 2 / 1; align-self: end; width: 100%; height: calc(var(--col) * 1.22); margin-bottom: -1px; object-fit: cover; object-position: 50% 100%; filter: grayscale(1); transform-origin: 50% 100%; }
+.letter { font: 900 calc((var(--col) - 2 * var(--pad)) / .8) / .72 var(--display); height: auto; padding-inline: var(--pad); color: var(--ink); }
+
+/* The president's picture is her quote, with a crown on it */
+.crowned { grid-area: 1 / 1 / 3 / 2; align-self: end; position: relative; padding: 0 var(--pad) var(--pad); font: 900 calc((var(--col) - 2 * var(--pad)) / .92) / .72 var(--display); color: var(--ink); }
+.crown { position: absolute; left: 12%; bottom: 85%; width: 76%; aspect-ratio: 1; }
+
+.member h3 { grid-area: 3 / 1; margin: 14px var(--pad) 0; font-size: calc((var(--col) - 2 * var(--pad)) / var(--name)); line-height: .8; }
+.member h3 span + span { display: block; margin-top: 6px; font: 600 clamp(17px, 1.35cqi, 25px) / 1.25 var(--sans); letter-spacing: 0; }
+.member p { grid-area: 4 / 1; margin: 4px var(--pad) 0; font-size: clamp(16px, 1.15cqi, 21px); line-height: 1.3; color: var(--colour); text-wrap: balance; }
+
+.before { margin: clamp(50px, 13svh, 130px) var(--gutter) 0; font-size: clamp(38px, 4.4cqi, 84px); }
+.past { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 25em), 1fr)); gap: 60px var(--gutter); margin: 40px var(--gutter) 0; }
+.past h4 { font: 900 clamp(24px, 2cqi, 38px) / 1.1 var(--display); }
+.past li { display: grid; grid-template-columns: auto 1fr; column-gap: 16px; align-items: center; margin-top: 12px; }
+.face { display: grid; place-items: center; width: 64px; height: 64px; overflow: hidden; font: 900 40px/1 var(--display); color: var(--ink); background: var(--colour); }
+.face img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: grayscale(1); }
+.past p { line-height: 1.3; color: var(--colour); }
+.past strong { display: block; font-size: 1.15em; font-weight: 600; color: var(--paper); }
+.past blockquote { grid-column: 2; margin-top: 4px; }
+
+@media (max-width: 1000px), (max-aspect-ratio: 1) { .board { --n: 3; } }
+@media (max-width: 800px) { .team { padding-top: var(--top); } } /* there is no menu at the top, and the first two names have to fit above the one at the bottom */
+@media (max-width: 560px) { .board { --n: 2; } }
+@media (max-width: 359px) { .quote { padding-inline: .45em; } }
+
+/* They stand up one after the other, then they speak */
+@media (prefers-reduced-motion: no-preference) {
+  .member:not([data-here='true']) > :is(img, .letter, .crowned) { translate: 0 100%; }
+  .member { clip-path: inset(0 -1px 0 0); }
+  .member[data-here='true'] > :is(img, .letter, .crowned) { animation: stand .62s backwards; }
+  .member:not([data-here='true']) > .quote { opacity: 0; }
+  .member[data-here='true'] > .quote { animation: speak .34s .42s var(--snap) backwards; }
+  @media (hover: hover) { .member[data-here='true']:hover > :is(img, .letter, .crowned) { animation: stand .62s backwards, hop .45s; } }
+}
+@keyframes stand {
+  0% { translate: 0 100%; animation-timing-function: cubic-bezier(.2, .7, .3, 1); }
+  55% { translate: 0; scale: 1 1.06; animation-timing-function: ease-in-out; }
+  80% { scale: 1 .985; }
+}
+@keyframes speak { from { opacity: 0; scale: .4; } }
+@keyframes hop { 40% { scale: 1 1.06; } 75% { scale: 1 .985; } }

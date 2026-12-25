@@ -1,122 +1,75 @@
-// @ts-ignore
-import './events.css'
-import { EVENTS } from './content';
-import { useState, Fragment } from 'react';
-import { motion, AnimatePresence } from 'motion/react';
+import { useEffect, useRef } from 'react'
+import { useNarrow } from '../../hooks/use-narrow'
+import { stage, useStation } from '../../three/bridge'
+import Cut from '../cut/cut'
+import { CTA, EVENTS, TITLE } from './content'
+import classes from './styles.module.css'
 
-import { imagesTransition } from './transitions';
+// His lane: where the middle of it is and how wide, in screen widths. The stylesheet
+// draws the tracks from the same numbers, so they always meet his treads
+const WIDE = { x: .082, fit: .096 }, NARROW = { x: .085, fit: .11 }
+const LANE = { '--wide-x': WIDE.x, '--wide-fit': WIDE.fit, '--narrow-x': NARROW.x, '--narrow-fit': NARROW.fit }
 
-export default function Events() {
+// Seen from above he drives down the page. Yaw and the bit of x undo the perspective near
+// the edge of the screen, so his treads run straight and stay on the tracks. He looks ahead:
+// from above, a head that turns to the mouse is a tablet that lies there crooked.
+// On phones he would be as small as a stamp and only noise, so there small.svg drives instead
+const pose = more => {
+  const above = { y: .6, pitch: 1.25, headPitch: -.45, drive: 1, look: false, face: 'happy', ...more }
+  return { wide: { ...above, ...WIDE, x: WIDE.x + .003, yaw: -.2, headYaw: -.06 }, narrow: { ...above, ...NARROW, hidden: true } }
+}
+const START = pose({ y: -.3, hidden: true }), DRIVE = pose(), END = pose({ y: 1.3, hidden: true })
+const CUES = matchMedia('(prefers-reduced-motion: reduce)').matches
+  ? [{ at: 1, shift: -.5, ...pose({ y: .9 }) }, { at: 1, shift: .5, ...pose({ y: -.1 }) }] // parked where the tracks end
+  : [{ at: 0, shift: -.5, ...START }, { at: 0, shift: .2, ...START }, { at: 0, shift: .5, ...DRIVE }, { at: 1, shift: -1, ...DRIVE }, { at: 1, shift: -.55, ...END }] // gone before the next section takes over
 
-  const [selectedEvent, setSelectedEvent] = useState(0);
-  const handleSelectEvent = (index) => {
-    if (index === selectedEvent) {
-      window.open(EVENTS[selectedEvent].link, '_blank');
-      return
-    }
-    setSelectedEvent(index)
-  }
+const ratio = photo => photo && `${photo.width / photo.height}fr`
 
-  const classNames= ['pointingPic', 'teachingPic', 'discussionPic'];
-
+const Event = ({ narrow, title, date, day, description, photos, bullets, link, layout }) => {
+  const name = title.join(' '), em = narrow ? 6.5 : 12.4 // the width of the column in font sizes, every line fills it
   return (
-    <div className='eventContainer' id='events'>
-      <div className='eventContainerLeft'>
-        <div></div>
-        <div className='line'>
-          <div className='diamondTop'></div>
-        </div>
-        <h2 className='eventHeading'>Latest Events</h2>
-
-        {EVENTS.map((event, index) => <Fragment key={`event-${index}`}>
-          <div className='date'>{event.date}</div>
-          <div className='line'>
-            <div className='dot'></div>
-          </div>
-          <div className='eventCard'>
-            <div className='eventTitle'><button onClick={() => handleSelectEvent(index)}>{event.title}</button></div>
-            <motion.div
-              className='eventMetadata'
-              initial={{ height: 0 }}
-              animate={{ height: selectedEvent === index ? 'auto' : 0 }}
-            >
-              <div className='eventDesc'>{event.description}</div>
-              <ul className='eventList'>
-                {event.bullets?.map((bullet, bulletIndex) => {
-                  const [highlight, rest] = bullet.split(/:(.+)/); // split at first colon
-                  return (
-                    <li className='eventListItem' key={`event-${index}-bullet-${bulletIndex}`}>
-                      <span className="highlight">{highlight}:</span>{rest}
-                    </li>
-                  )
-                })}
-              </ul>
-            </motion.div>
-          </div>
-        </Fragment>)}
-        <div></div>
-        <div className='line'>
-          <div className='diamondTop'></div>
-        </div>
-      </div>
-      <div className='eventContainerRight'>
-        <div className='eventImageContainer'>
-          <AnimatePresence mode='sync'>
-            <motion.div key={selectedEvent} className='eventImageGroup'>
-              {/* In case you are about to puke at this code for not using loops */}
-              {/* For some reason the exit animations dont work when I use images.map(=> ...) */}
-              {/* And a safe way to guarantee the exit animation working is to have: { Boolean && Component } which is what I did repeatedly */}
-              {EVENTS[selectedEvent].images?.[0] && (
-                <motion.img
-                  key={EVENTS[selectedEvent].alts[0]}
-                  src={EVENTS[selectedEvent].images[0]}
-                  alt={EVENTS[selectedEvent].alts[0]}
-                  initial={{ opacity: 0, x: 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -50 }}
-                  transition={{
-                    ...imagesTransition,
-                    delay: 0.2 * 0
-                  }}
-                  className={classNames[0]}
-                />
-              )}
-              {EVENTS[selectedEvent].images?.[1] && (
-                <motion.img
-                  key={EVENTS[selectedEvent].alts[1]}
-                  src={EVENTS[selectedEvent].images[1]}
-                  alt={EVENTS[selectedEvent].alts[1]}
-                  initial={{ opacity: 0, x: 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -50 }}
-                  transition={{
-                    ...imagesTransition,
-                    delay: 0.2 * 1
-                  }}
-                  className={classNames[1]}
-                />
-              )}
-              {EVENTS[selectedEvent].images?.[2] && (
-                <motion.img
-                  key={EVENTS[selectedEvent].alts[2]}
-                  src={EVENTS[selectedEvent].images[2]}
-                  alt={EVENTS[selectedEvent].alts[2]}
-                  initial={{ opacity: 0, x: 50 }}
-                  whileInView={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -50 }}
-                  transition={{
-                    ...imagesTransition,
-                    delay: 0.2 * 2
-                  }}
-                  className={classNames[2]}
-                />
-              )}
-            </motion.div>
-          </AnimatePresence>
-        </div>
-      </div>
-
-
-    </div>
+    <article className={`${classes.event} ${classes[photos[2] ? layout : 'beside']}`} style={{ '--b': ratio(photos[1]), '--c': ratio(photos[2]) }}>
+      <time className={classes.date} dateTime={day}>{date}</time>
+      <h3 className={classes.heading} style={{ '--em': em }} aria-label={name}>
+        {(narrow ? title : [name]).map(line => <Cut key={line} em={em}>{line}</Cut>)}
+      </h3>
+      <p className={classes.text}>{description}</p>
+      {photos.map(({ focus, ...photo }) => <img key={photo.src} {...photo} loading="lazy" style={{ objectPosition: focus }} />)}
+      <ul className={classes.notes}>
+        {bullets.map(bullet => {
+          const [note, text] = bullet.split(/:\s*(.+)/)
+          return <li key={note}><strong>{note}</strong> {text}</li>
+        })}
+      </ul>
+      <a className={classes.link} href={link} target="_blank" rel="noreferrer">{CTA}<span className="visually-hidden">: {name}</span></a>
+    </article>
   )
 }
+
+const Events = () => {
+  const section = useRef(), lane = useRef(), narrow = useNarrow(), name = TITLE.join(' '), em = narrow ? 3 : 5.6
+  useStation(section, CUES)
+
+  // The tracks end under his treads. Every scroll lifts that end, and the canvas puts it down again in the
+  // same frame, but only while he is on the lane. Without him they are complete, he may be far away by now
+  useEffect(() => {
+    const { style } = lane.current, lift = () => style.removeProperty('--y')
+    stage.pins.set('TrackL', (x, y) => { if (x < innerWidth / 5) style.setProperty('--y', `${y}px`) })
+    addEventListener('scroll', lift, { passive: true })
+    return () => { stage.pins.delete('TrackL'); removeEventListener('scroll', lift) }
+  }, [])
+
+  return (
+    <section ref={section} id="events" className={classes.events} style={LANE}>
+      <div ref={lane} className={classes.lane} aria-hidden="true" />
+      <div className={classes.column}>
+        <h2 className={classes.heading} style={{ '--em': em }} aria-label={name}>
+          {(narrow ? TITLE : [name]).map(line => <Cut key={line} em={em}>{line.toUpperCase()}</Cut>)}
+        </h2>
+        {EVENTS.map(event => <Event key={event.title.join(' ')} narrow={narrow} {...event} />)}
+      </div>
+    </section>
+  )
+}
+
+export default Events

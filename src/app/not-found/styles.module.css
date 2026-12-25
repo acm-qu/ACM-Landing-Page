@@ -1,0 +1,26 @@
+.lost {
+  position: relative;
+  display: flex; flex-direction: column; align-items: flex-start;
+  height: 100svh; min-height: 390px;
+  padding: var(--top) var(--gutter) clamp(30px, 5.4svh, 56px);
+  overflow: clip;
+  background: var(--teal);
+}
+
+/* As wide as the title on the front page */
+.title { width: max-content; margin-bottom: auto; font-size: min(15.8vw, (100svh - 240px) / 2.4); line-height: .8; }
+
+.home {
+  position: relative; z-index: 2; /* he passes behind it on his way to the footer */
+  padding: 0 34px;
+  font-size: 19px; font-weight: 700; line-height: 60px;
+  color: var(--paper); background: var(--ink); border-radius: var(--round);
+  text-decoration: none;
+  transition: color .2s;
+}
+.home:hover { color: var(--teal); }
+
+@media (max-width: 800px), (max-aspect-ratio: 1) {
+  .lost { min-height: 560px; padding-bottom: calc(var(--bar) + 20px); }
+  .title { font-size: min((100vw - 2 * var(--gutter)) / 3.35, (42svh - var(--top)) / 2.4); } /* never comes down to his head */
+}

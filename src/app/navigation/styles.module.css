@@ -1,15 +1,16 @@
-/* Not quite black, so its shape shows on the black sections too */
 .bar {
   position: fixed; top: 14px; right: var(--gutter); z-index: 10;
   display: flex; justify-content: space-between;
   height: 58px; padding: 6px;
   white-space: nowrap;
-  color: var(--paper); background: #1b1c1e; border-radius: var(--round);
+  color: var(--paper);
   --focus: var(--teal);
 }
-.bar ul { display: flex; padding-left: 8px; }
+/* Not quite black, so its shape shows on the black sections too. Not on the bar itself, the sheets have to fit in between */
+.bar::after { content: ''; position: absolute; inset: 0; z-index: -1; background: #1b1c1e; border-radius: var(--round); }
+.links { display: flex; padding-left: 8px; }
 
-.bar a {
+.links a, .join {
   display: grid; place-items: center;
   height: 100%; padding: 0 16px;
   font-size: 16px; font-weight: 500;
@@ -18,19 +19,42 @@
 .bar .join { padding: 0 24px; font-weight: 700; color: var(--ink); background: var(--teal); transition: background .2s; }
 /* Phones keep the hover look after a tap, that would point at the wrong section */
 @media (hover: hover) {
-  .bar li a:hover { color: var(--teal); }
+  .links a:hover { color: var(--teal); }
   .bar .join:hover { background: var(--paper); }
 }
+.burger, .sheets { display: none; }
 
 /* Windows contrast themes take the black away */
 @media (forced-colors: active) { .bar { border: 1px solid; } }
 
-/* On phones it moves to the bottom, where the thumb is. All of the links, no menu to open */
+/* Where the screen is small it moves to the bottom, where the thumb is */
 @media (max-width: 800px) {
-  .bar { inset: auto 8px calc(var(--bar) - 58px); max-width: 560px; height: 56px; margin: auto; }
-  .bar ul { flex: 1; padding-left: 4px; }
-  .bar li { flex: 1 1 auto; } /* they share the space that is left */
-  .bar a { padding: 0; font-size: clamp(13px, 3.8vw, 17px); }
-  .bar .join { padding: 0 clamp(10px, 8.6vw - 17px, 26px); }
+  .bar { inset: auto 8px calc(var(--bar) - 58px); width: fit-content; height: 56px; margin: auto; }
   :global(:root:has(textarea:focus)) .bar { visibility: hidden; } /* it would sit between the keyboard and the button */
 }
+
+@media (max-width: 600px) {
+  .bar { gap: 6px; }
+  .links { display: none; }
+
+  .burger { position: relative; display: block; width: 44px; height: 44px; color: var(--ink); background: var(--paper); border: 0; border-radius: var(--round); }
+  .burger i { position: absolute; top: 21px; left: 13px; width: 18px; height: 2px; background: currentColor; transition: transform .35s var(--snap); }
+  .burger i:first-child { transform: translateY(-6px); }
+  .burger i:last-child { transform: translateY(6px); }
+  .burger[aria-expanded='true'] i { transform: scaleX(0); }
+  .burger[aria-expanded='true'] i:first-child { transform: rotate(45deg); }
+  .burger[aria-expanded='true'] i:last-child { transform: rotate(-45deg); }
+
+  /* Every sheet is as tall as the screen, the next one covers all of it but the top */
+  .sheets { --row: calc((100dvh - var(--bar)) / var(--n)); position: fixed; inset: 0; z-index: -1; display: block; overflow: hidden; touch-action: none; --focus: var(--ink); }
+  .sheets li { position: absolute; top: calc(var(--row) * var(--i)); width: 100%; height: 100lvh; background: var(--teal); animation: rise .6s var(--settle) calc(var(--i) * 50ms) backwards; }
+  .sheets li:nth-child(2) { background: var(--paper); }
+  .sheets li:nth-child(3) { background: var(--yellow); }
+  .sheets li:nth-child(4) { background: var(--pink); }
+  .sheets li:nth-child(5) { background: var(--green); }
+  .sheets a { display: grid; align-content: center; height: var(--row); padding-inline: var(--gutter); font: 900 min((100vw - 2 * var(--gutter)) / 2.95, var(--row) * 1.2) / .72 var(--display); color: var(--ink); text-decoration: none; outline-offset: -6px; }
+  .sheets li[data-go='down'] { transform: translateY(100%); transition: transform .42s cubic-bezier(.5, 0, .9, .5); }
+  .sheets li[data-go='up'] { transform: translateY(calc(-100% - var(--row) * var(--i))); transition: transform .8s cubic-bezier(.7, 0, .2, 1); }
+  :global(:root):has(.sheets) { scroll-behavior: auto; } /* the page moves behind them, nobody has to see that */
+}
+@keyframes rise { from { transform: translateY(100%); } }

@@ -8,12 +8,14 @@ let sound, playing, turn
 
 // The robot effect of the real one, with the numbers from its acmo.conf: a low hum shakes the volume a little
 function open() {
+  if (navigator.audioSession) navigator.audioSession.type = 'playback' // like a video: an iPhone on silent plays it too
   const ctx = new AudioContext(), out = new GainNode(ctx, { gain: .8 }), ear = new AnalyserNode(ctx, { fftSize: 1024 }), wave = new Float32Array(1024)
   const hum = new OscillatorNode(ctx, { frequency: 55 })
   hum.connect(new GainNode(ctx, { gain: .2 })).connect(out.gain); hum.start()
   out.connect(ear).connect(ctx.destination)
   // How wide his mouth is, from what we hear: 0 closed, 1 talking, 2 loud
   const mouth = () => { ear.getFloatTimeDomainData(wave); const loud = Math.sqrt(wave.reduce((sum, x) => sum + x * x, 0) / wave.length); return loud > .12 ? 2 : loud > .01 ? 1 : 0 }
+  ctx.suspend() // until he talks. While it runs, an iPhone stops the music that somebody is listening to
   return { ctx, out, mouth }
 }
 
